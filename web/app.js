@@ -1,12 +1,13 @@
 import { describeError, LIMITS } from "../intake/envelope.js";
 import { ReceivingDesk } from "../workbench/desk.js";
 import { activityPanel, intakeSheet, shipmentHeader } from "./activity.js";
+import { claimsPanel } from "./claims.js";
 import { button, element, filePicker } from "./dom.js";
 import { detailPanel, incidentPanel, inventoryPanel } from "./inventory.js";
 import { readingPanel, routePanel } from "./reader.js";
 import { dispatchPanel, handoverPanels, materialPanel } from "./release.js";
 
-const tabs = ["Inventory", "Trace", "Isolation", "Packing", "Handover", "Activity"];
+const tabs = ["Inventory", "Bag Claims", "Trace", "Isolation", "Packing", "Handover", "Activity"];
 
 export class AssetGateApp {
   constructor(mount) {
@@ -40,6 +41,16 @@ export class AssetGateApp {
       const response = await fetch(new URL("../samples/lakeside.json", import.meta.url));
       if (!response.ok) {
         throw new Error("The local sample could not be opened");
+      }
+      return response.text();
+    }, "intake");
+  }
+
+  async readBagSample() {
+    await this.read(async () => {
+      const response = await fetch(new URL("../samples/bag-claims.json", import.meta.url));
+      if (!response.ok) {
+        throw new Error("The bag-claim sample could not be opened");
       }
       return response.text();
     }, "intake");
@@ -126,7 +137,8 @@ export class AssetGateApp {
     const actions = element("div", "actions");
     actions.append(
       filePicker("Open shipment", file => this.readFile(file, "intake")),
-      button("Load sample", () => this.readSample(), { id: "sample", style: "button quiet" })
+      button("Load sample", () => this.readSample(), { id: "sample", style: "button quiet" }),
+      button("Load bag sample", () => this.readBagSample(), { id: "sample-bags", style: "button quiet" })
     );
     header.append(identity, actions);
     return header;
@@ -158,6 +170,8 @@ export class AssetGateApp {
       main.append(intakeSheet());
     } else if (this.tab === "Inventory") {
       main.append(inventoryPanel(this), detailPanel(this));
+    } else if (this.tab === "Bag Claims") {
+      main.append(claimsPanel(this));
     } else if (this.tab === "Trace") {
       const split = element("div", "trace-layout");
       split.append(routePanel(this), readingPanel(this));

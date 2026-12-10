@@ -12,6 +12,10 @@ export function assembleRelease(catalog, review, selection) {
     const reason = first ? first.root + " / " + first.key + " / " + first.code : "empty selection";
     throw new Error("Packing stopped: " + reason);
   }
+  const claimVerdict = catalog.claimVerdict;
+  if (claimVerdict && claimVerdict.status !== "unique") {
+    throw new Error("Packing stopped: Bag claim batch did not take effect (" + claimVerdict.status + ")");
+  }
   const source = catalog.shipment;
   const bundle = {
     format: source.format,
@@ -20,6 +24,11 @@ export function assembleRelease(catalog, review, selection) {
     entries: copyRows(source.entries, plan.entries),
     payloads: copyRows(source.payloads, plan.payloads)
   };
+  // The physical bag registry is part of the closed package so the successor
+  // can re-check every determined bag against the actual bag attributes.
+  if (Array.isArray(source.bags) && source.bags.length) {
+    bundle.bags = structuredClone(source.bags);
+  }
   inspectEnvelope(bundle);
   return {
     format: "assetgate-release/1",
@@ -27,7 +36,8 @@ export function assembleRelease(catalog, review, selection) {
       roots: plan.roots,
       entries: bundle.entries.map(row => row.id),
       payloads: bundle.payloads.map(row => row.name),
-      decodedBytes: plan.bytes
+      decodedBytes: plan.bytes,
+      claims: plan.claims.map(record => structuredClone(record))
     },
     bundle
   };

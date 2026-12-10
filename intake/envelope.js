@@ -10,7 +10,10 @@ export const LIMITS = Object.freeze({
   imageBytes: 16384,
   side: 64,
   colors: 16,
-  label: 96
+  label: 96,
+  bags: 128,
+  claimLines: 96,
+  claimCandidates: 64
 });
 
 export class IntakeError extends Error {
@@ -67,11 +70,20 @@ export function readDocument(text) {
   }
 }
 
+export const DOCUMENT_FIELDS = Object.freeze([
+  "format", "name", "roots", "entries", "payloads",
+  // Optional physical bag registry and receiving-note claim batch.
+  "bags", "claims",
+  "physicalBags", "bagInventory", "bagList", "bagRegistry",
+  "bagClaims", "claimLines", "receiving", "receivingNote",
+  "receivingNotes", "claimNote", "claim", "receipt"
+]);
+
 export function inspectEnvelope(document) {
   if (!record(document) || document.format !== "assetgate/1") {
     throw new IntakeError("format", "Expected an AssetGate intake document", "format");
   }
-  const extra = fieldsOutside(document, ["format", "name", "roots", "entries", "payloads"]);
+  const extra = fieldsOutside(document, DOCUMENT_FIELDS);
   if (extra.length) {
     throw new IntakeError("field", "Unknown envelope field: " + extra[0], extra[0]);
   }
@@ -81,6 +93,16 @@ export function inspectEnvelope(document) {
   requireCollection(document, "entries", LIMITS.entries, 1);
   requireCollection(document, "payloads", LIMITS.payloads, 0);
   requireCollection(document, "roots", LIMITS.roots, 1);
+  for (const field of ["bags", "claims"]) {
+    if (document[field] !== undefined) {
+      if (!Array.isArray(document[field])) {
+        throw new IntakeError("collection", field + " must be a list", field);
+      }
+      if (document[field].length > (field === "bags" ? LIMITS.bags : LIMITS.claimLines)) {
+        throw new IntakeError("count", field + " count outside intake limits", field);
+      }
+    }
+  }
   const ids = new Set();
   for (const [position, root] of document.roots.entries()) {
     const path = "roots[" + position + "]";

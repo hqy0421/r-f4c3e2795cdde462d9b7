@@ -28,11 +28,30 @@ The Node CLI uses the same receiving and packing logic. Packing creates a new fi
 ```powershell
 node workbench/cli.js inspect samples/lakeside.json
 node workbench/cli.js trace samples/lakeside.json pier
+node workbench/cli.js claims samples/bag-claims.json
 node workbench/cli.js pack samples/lakeside.json lakeside.release.json pier notice
 node workbench/cli.js verify lakeside.release.json samples/lakeside.json
 ```
 
-CLI statuses are 0 for success, 1 for a malformed document or failed operation, and 2 for an isolated trace or refused selection.
+CLI statuses are 0 for success, 1 for a malformed document or failed operation, and 2 for an isolated trace or refused selection. The `claims` command also exits 2 when a bag-claim batch is ambiguous or incomplete.
+
+## Batch bag claiming
+
+A receiving note can declare candidate physical bags for every line. Add optional `bags` (the physical bag registry) and `claims` (the receiving-note lines) sections to an `assetgate/1` document, as in [samples/bag-claims.json](samples/bag-claims.json) (open it from the **Load bag sample** header button or with the `claims` CLI command):
+
+- Each physical bag has a unique `id` (the bag number), `type`, and `size`.
+- Each claim line names an `entry`, a list of `candidates` (bag numbers), and the expected `type` and `size`. A line may claim a bag only when the candidate number is listed **and** the type and size agree.
+- The whole note is resolved as one atomic, injective batch pairing: every line receives one distinct bag, while bags may be left unused.
+  - Exactly one complete pairing → `unique`: the batch claim takes effect. The determined bag is attached to the entry and becomes its claim basis.
+  - Two or more complete pairings → `ambiguous`: the entire batch claim is void; no bag is assigned to any entry. Each claimed entry receives a `claim-ambiguous` inspection issue, so the existing trace and packing gates refuse the release. The **Bag Claims** tab lists the two competing pairings.
+  - No complete pairing → `incomplete`: the batch is void with `claim-incomplete` reasons such as `claim-bag-missing`, `claim-type`, `claim-size`, missing coordinates, or a Hall-condition failure (more lines than compatible bags).
+- Uniqueness is a property of the full pairing. A line that looks ambiguous on its own (two candidate numbers) can still be settled when the complete batch has exactly one pairing — the worked sample resolves all three lines this way.
+
+The **Bag Claims** tab shows the verdict banner (lines, bags, compatible edges, pairing count), each line's candidate numbers, type/size, surviving matching bags and determined bag, plus the physical registry with the entry that owns each bag (`claimedBy`) or `free`.
+
+When a door is packed, the claim basis for every packed entry is written to `manifest.claims` (`entry`, determined `bag`, `candidates`, `type`, `size`, `bagType`, `bagSize`), and the physical `bags` registry is copied into `bundle.bags`. The Handover reader re-verifies the basis item by item against the package: the determined bag must be one of the declared candidates, its type and size must match the bundled physical bag, and no bag may be reused by two records. This works for a delivery containing only one packed item. A tampered or inconsistent basis fails receipt verification with codes such as `claim-candidate`, `claim-type`, `claim-size`, `claim-entry-package`, or `claim-bag-repeat`.
+
+The matching engine is `intake/claims.js` (also exported through `intake/bags.js`, `receiving/claims.js`, and `distribution/claims.js`); its uniqueness check uses the directed alternating graph and is validated against brute-force pairing enumeration in `tests/bag-claims.test.js`.
 
 ## Intake format
 
@@ -41,7 +60,8 @@ A UTF-8 JSON file has format `assetgate/1`, a package name, front doors (`roots`
 - A door declares its unique `id`, `title`, and starting `entry`. An index specifies an ordered list of entry IDs in `items`.
 - A text entry declares its payload name and measured UTF-8 byte length. Its named payload has encoding `utf8` and a string value.
 - An image entry declares its payload name and decoded RGBA length. Its named `raster` payload gives width, height, hex colors, and ordered rows of `[color index, run length]` pairs.
-- The intake limit is 512 KiB. Text can be at most 8192 bytes, and the maximum image extent is 64 × 64. Envelope counts, reference depth, and total traversal steps are bounded too.
-- `assetgate-release/1` contains the closed intake bundle and its manifest. Handover recalculates the membership and measured length. It provides consistency checks for local handover. Workspace state lives in the current browser session.
+- The intake limit is 512 KiB. Text can be at most 8192 bytes, and the maximum image extent is 64 × 64. Envelope counts, reference depth, and total traversal steps are bounded too. The optional `bags` registry is bounded to 128 rows and `claims` to 96 lines with at most 64 candidates per line.
+- The optional top-level `bags` and `claims` sections drive the atomic batch bag claim described above; they are ignored by documents that do not use them, and existing shipments and tests are unchanged.
+- `assetgate-release/1` contains the closed intake bundle and its manifest. Handover recalculates the membership and measured length, and — when the shipment carried a claim batch — re-verifies `manifest.claims` against `bundle.bags` item by item. It provides consistency checks for local handover. Workspace state lives in the current browser session.
 
 The browser entry is `index.html` and the CLI entry is `workbench/cli.js`. Browser builds are under `build/` and contain the static application, its local sample, and a SHA-256 file inventory.

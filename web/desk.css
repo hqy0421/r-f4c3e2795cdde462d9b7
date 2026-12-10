@@ -263,3 +263,55 @@ td .facts {
     padding: 6px 8px;
   }
 }
+
+.claim-verdict {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  margin-block: 12px;
+  border: 1px solid var(--edge);
+  border-inline-start-width: 5px;
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.claim-verdict.unique {
+  border-inline-start-color: var(--moss);
+  background: var(--moss-pale);
+}
+
+.claim-verdict.ambiguous,
+.claim-verdict.incomplete {
+  border-inline-start-color: var(--amber);
+  background: var(--amber-pale);
+}
+
+.claim-verdict-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.claim-verdict .facts {
+  margin-block-start: 2px;
+}
+
+.bag-chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.bag-chip {
+  padding: 1px 7px;
+  border: 1px solid var(--edge);
+  border-radius: 5px;
+  background: #f6f7f0;
+  font-size: .82rem;
+  white-space: nowrap;
+}
+
+.claim-verdict .bag-chip {
+  background: rgba(255, 255, 255, .65);
+}

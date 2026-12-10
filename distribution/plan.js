@@ -61,6 +61,10 @@ export function planRelease(catalog, review, selected) {
     refused,
     entries: [...entries].sort((a, b) => a - b),
     payloads: [...payloads].sort((a, b) => a - b),
+    claims: [...entries]
+      .sort((a, b) => a - b)
+      .map(position => catalog.inspections[position]?.bagClaimBasis ?? null)
+      .filter(Boolean),
     bytes,
     allocations,
     sharing: explainSharing(catalog, review.roots, chosen)
@@ -87,6 +91,7 @@ export function packingRows(catalog, plan) {
       ownerNames: owners.map(owner => owner.id ?? "#" + (owner.position + 1)),
       measured: approved?.measured ?? null,
       loadedBy: loadedBy?.id ?? null,
+      claimedBag: owners.map(owner => owner.bagClaimBasis?.bag ?? null).find(Boolean) ?? null,
       disposition
     };
   });

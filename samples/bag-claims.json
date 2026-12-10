@@ -1,0 +1,135 @@
+{
+  "format": "assetgate/1",
+  "name": "Lakeside bag claim batch",
+  "roots": [
+    {
+      "id": "bag-desk",
+      "title": "Bag claim desk",
+      "entry": "claim-sequence"
+    }
+  ],
+  "entries": [
+    {
+      "id": "claim-sequence",
+      "title": "Bag claim sequence",
+      "kind": "index",
+      "items": [
+        "arrival-note",
+        "color-tile",
+        "pier-label"
+      ]
+    },
+    {
+      "id": "arrival-note",
+      "title": "Arrival covering note",
+      "kind": "text",
+      "payload": "arrival-copy",
+      "bytes": 129
+    },
+    {
+      "id": "color-tile",
+      "title": "Pier color tile",
+      "kind": "image",
+      "payload": "tile-board",
+      "bytes": 48
+    },
+    {
+      "id": "pier-label",
+      "title": "Pier bag label",
+      "kind": "text",
+      "payload": "label-copy",
+      "bytes": 57
+    }
+  ],
+  "bags": [
+    {
+      "id": "bag-a1",
+      "type": "document",
+      "size": "A4",
+      "title": "A4 document envelope"
+    },
+    {
+      "id": "bag-a2",
+      "type": "document",
+      "size": "A4",
+      "title": "Second A4 document envelope"
+    },
+    {
+      "id": "bag-b1",
+      "type": "tube",
+      "size": "A1",
+      "title": "Poster tube"
+    },
+    {
+      "id": "bag-c1",
+      "type": "board",
+      "size": "4x3",
+      "title": "Mounted color board"
+    },
+    {
+      "id": "bag-free",
+      "type": "document",
+      "size": "A4",
+      "title": "Unused A4 envelope"
+    }
+  ],
+  "claims": [
+    {
+      "entry": "arrival-note",
+      "candidates": ["bag-a1", "bag-a2"],
+      "type": "document",
+      "size": "A4"
+    },
+    {
+      "entry": "pier-label",
+      "candidates": ["bag-a2", "bag-b1"],
+      "type": "document",
+      "size": "A4"
+    },
+    {
+      "entry": "color-tile",
+      "candidates": ["bag-c1", "bag-a1"],
+      "type": "board",
+      "size": "4x3"
+    }
+  ],
+  "payloads": [
+    {
+      "name": "arrival-copy",
+      "encoding": "utf8",
+      "value": "Lakeside bag desk\nThree exhibit bags are claimed in one batch.\n候选袋号只是线索；整批唯一配对时才按它收件。"
+    },
+    {
+      "name": "tile-board",
+      "encoding": "raster",
+      "value": {
+        "width": 4,
+        "height": 3,
+        "palette": [
+          "#214c43",
+          "#e4c875",
+          "#92ab9a"
+        ],
+        "rows": [
+          [
+            [0, 2],
+            [1, 2]
+          ],
+          [
+            [0, 1],
+            [2, 2],
+            [1, 1]
+          ],
+          [
+            [2, 4]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "label-copy",
+      "encoding": "utf8",
+      "value": "Bag label\nMatch candidate number, type and size together."
+    }
+  ]
+}

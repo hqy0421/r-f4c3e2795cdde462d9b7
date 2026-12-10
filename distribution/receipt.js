@@ -1,4 +1,5 @@
 import { fieldsOutside, LIMITS, record } from "../intake/envelope.js";
+import { assertClaimRecords } from "../intake/claims.js";
 import { Catalog } from "../topology/catalog.js";
 import { assessRoots } from "../review/assess.js";
 import { planRelease } from "./plan.js";
@@ -17,11 +18,11 @@ function readRelease(text) {
   if (!record(document) || document.format !== "assetgate-release/1") {
     throw new Error("Unrecognized delivery format");
   }
-  if (fieldsOutside(document, ["format", "manifest", "bundle"]).length) {
+  if (fieldsOutside(document, ["format", "manifest", "bundle", "claims"]).length) {
     throw new Error("Unexpected attachment in delivery");
   }
   const manifest = document.manifest;
-  if (!record(manifest) || fieldsOutside(manifest, ["roots", "entries", "payloads", "decodedBytes"]).length) {
+  if (!record(manifest) || fieldsOutside(manifest, ["roots", "entries", "payloads", "decodedBytes", "claims"]).length) {
     throw new Error("Invalid delivery manifest");
   }
   return document;
@@ -60,7 +61,15 @@ export function receiveRelease(text) {
   if (manifest.decodedBytes !== plan.bytes) {
     throw new Error("Manifest byte count differs from measured material");
   }
-  return { catalog, review, plan, manifest };
+  // Re-verify every packed entry's determined bag against the claim basis
+  // carried in the package. This is item-by-item and works even when the
+  // delivery contains only one packed item.
+  const claimRecords = manifest.claims ?? document.claims ?? [];
+  const claimCheck = assertClaimRecords(claimRecords, {
+    entryIds: manifest.entries,
+    bags: Array.isArray(document.bundle?.bags) ? document.bundle.bags : []
+  });
+  return { catalog, review, plan, manifest, claimCheck };
 }
 
 export function receiptSummary(receipt) {
@@ -76,12 +85,18 @@ export function receiptSummary(receipt) {
       bytes: closure.byteLength
     };
   });
+  const claimCheck = receipt.claimCheck ?? null;
   return {
     name: catalog.shipment.name,
     roots,
     entries: plan.entries.length,
     payloads: plan.payloads.length,
     bytes: plan.bytes,
-    sharedBytes: plan.sharing.reduce((sum, row) => sum + row.savedBytes, 0)
+    sharedBytes: plan.sharing.reduce((sum, row) => sum + row.savedBytes, 0),
+    claims: claimCheck ? {
+      total: claimCheck.checks.length,
+      verified: claimCheck.checks.filter(check => check.ok).length,
+      valid: claimCheck.valid
+    } : null
   };
 }

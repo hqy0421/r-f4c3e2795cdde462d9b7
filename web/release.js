@@ -1,4 +1,5 @@
 import { deliveryName } from "../distribution/package.js";
+import { claimVerificationPanel } from "./claims.js";
 import { receiptReadingPanel } from "./receipt-reader.js";
 import { badge, button, bytes, checkbox, element, facts, filePicker, saveJson, section, table } from "./dom.js";
 
@@ -83,9 +84,10 @@ export function materialPanel(app) {
     item.ownerNames.join(", ") || null,
     bytes(item.measured),
     item.loadedBy,
+    item.claimedBag ? element("code", null, item.claimedBag) : null,
     badge(item.disposition, item.disposition === "isolated" ? "warn" : item.disposition === "packed" ? "ok" : "")
   ]);
-  box.append(table(["Line", "Payload", "Encoding", "Declared by", "Measured", "First door", "Disposition"], rows));
+  box.append(table(["Line", "Payload", "Encoding", "Declared by", "Measured", "First door", "Claimed bag", "Disposition"], rows));
   return box;
 }
 
@@ -127,5 +129,9 @@ export function handoverPanels(app) {
       summary.roots.map(root => [root.id, root.title, root.entries, root.payloads, root.leaves, bytes(root.bytes)]))
   );
   const reading = receiptReadingPanel(app, summary);
-  return comparison ? [box, reading, comparePanel(app, comparison)] : [box, reading];
+  const claimCheck = handover.claims;
+  const claimPanel = claimCheck ? claimVerificationPanel(claimCheck) : null;
+  return comparison
+    ? [box, claimPanel, reading, comparePanel(app, comparison)].filter(Boolean)
+    : [box, claimPanel, reading].filter(Boolean);
 }

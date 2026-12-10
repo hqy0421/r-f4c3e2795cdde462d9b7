@@ -42,6 +42,22 @@ export class ReceivingDesk {
       catalog.shipment.name,
       catalog.inspections.length + " declared entries"
     );
+    const verdict = catalog.claimVerdict;
+    if (verdict) {
+      if (verdict.status === "unique") {
+        this.journal.append(
+          "claimed",
+          catalog.shipment.name,
+          verdict.counts.lines + " claim lines resolved to one complete pairing"
+        );
+      } else {
+        this.journal.append(
+          "claim-rejected",
+          catalog.shipment.name,
+          verdict.status + " pairing · " + verdict.problems.length + " problem(s); no bag assigned"
+        );
+      }
+    }
   }
 
   requireOpen() {
@@ -154,7 +170,16 @@ export class ReceivingDesk {
     return {
       summary: receiptSummary(this.receipt),
       comparison: this.catalog ?
-        compareDelivery(this.receipt, this.catalog, this.review, this.holds.reasons) : null
+        compareDelivery(this.receipt, this.catalog, this.review, this.holds.reasons) : null,
+      claims: this.receipt.claimCheck ?? null
+    };
+  }
+
+  bagClaims() {
+    this.requireOpen();
+    return {
+      model: this.catalog.claimModel,
+      verdict: this.catalog.claimVerdict
     };
   }
 }

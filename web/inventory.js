@@ -99,6 +99,19 @@ export function detailPanel(app) {
       row.issues.map(item => [item.code, item.field, item.detail || "—"])
     ));
   }
+  const claim = row.id ? app.desk.catalog.claimForEntry(row.id) : null;
+  if (claim) {
+    box.append(element("h3", null, "Bag claim basis"));
+    box.append(table(["Determined bag", "Candidate numbers", "Type", "Size", "Physical bag"], [
+      [
+        badge(claim.bag, "ok"),
+        claim.candidates.join(", "),
+        claim.type ?? "—",
+        claim.size ?? "—",
+        (claim.bagType ?? "—") + " / " + (claim.bagSize ?? "—")
+      ]
+    ]));
+  }
   if (impact) {
     box.append(element("h3", null, "Front-door impact"));
     const rows = impact.roots.map(root => [

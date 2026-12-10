@@ -8,6 +8,8 @@ const usage = [
   "AssetGate local receiving",
   "  node workbench/cli.js inspect <shipment.json>",
   "  node workbench/cli.js trace <shipment.json> <door>",
+  "  node workbench/cli.js claims <shipment.json>",
+  "  node workbench/cli.js claim <shipment.json>  (alias of claims)",
   "  node workbench/cli.js pack <shipment.json> <new-delivery.json> <door> [door ...]",
   "  node workbench/cli.js verify <delivery.json> [shipment.json]"
 ].join("\n");
@@ -37,12 +39,20 @@ function inspectionReport(desk) {
     shipment: desk.catalog.shipment.name,
     summary: desk.summary(),
     frontDoors: answers,
+    claimBatch: desk.catalog.claimVerdict ?? null,
     intakeIssues: desk.queue.filter(row => row.issues.length).map(row => ({
       line: row.position + 1,
       id: row.id,
       issues: row.issues
     })),
     incidents: desk.incidents()
+  };
+}
+
+function claimsReport(desk) {
+  return {
+    shipment: desk.catalog.shipment.name,
+    claim: desk.catalog.claimVerdict
   };
 }
 
@@ -108,6 +118,13 @@ export async function runCli(args) {
     await openShipment(desk, file);
     const document = traceReport(desk, second);
     return { code: document.ready ? 0 : 2, document };
+  }
+  if (command === "claims" || command === "claim" || command === "bag-claims" || command === "bagclaims") {
+    requireArguments(entries, 1, 1);
+    await openShipment(desk, file);
+    const document = claimsReport(desk);
+    const status = document.claim?.status;
+    return { code: status && status !== "unique" ? 2 : 0, document };
   }
   if (command === "pack") {
     requireArguments(entries, 3, LIMITS.roots + 2);
