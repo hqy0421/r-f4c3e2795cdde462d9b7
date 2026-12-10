@@ -1,0 +1,158 @@
+{
+  "format": "assetgate/1",
+  "name": "Lakeside displays",
+  "roots": [
+    {
+      "id": "pier",
+      "title": "Pier display",
+      "entry": "pier-sequence"
+    },
+    {
+      "id": "notice",
+      "title": "Information sign",
+      "entry": "caption"
+    },
+    {
+      "id": "draft",
+      "title": "Unfinished display",
+      "entry": "draft-sequence"
+    }
+  ],
+  "entries": [
+    {
+      "id": "pier-sequence",
+      "title": "Pier display sequence",
+      "kind": "index",
+      "items": [
+        "welcome",
+        "tile-group"
+      ]
+    },
+    {
+      "id": "welcome",
+      "title": "Arrival notes",
+      "kind": "text",
+      "payload": "welcome-copy",
+      "bytes": 102
+    },
+    {
+      "id": "tile-group",
+      "title": "Color sign and label",
+      "kind": "index",
+      "items": [
+        "tile",
+        "caption"
+      ]
+    },
+    {
+      "id": "tile",
+      "title": "Pier color tile",
+      "kind": "image",
+      "payload": "tile-pixels",
+      "bytes": 48
+    },
+    {
+      "id": "caption",
+      "title": "Pier label",
+      "kind": "text",
+      "payload": "label-copy",
+      "bytes": 45
+    },
+    {
+      "id": "draft-sequence",
+      "title": "Draft frontage",
+      "kind": "index",
+      "items": [
+        "welcome",
+        "wrong-size",
+        "absent-label"
+      ]
+    },
+    {
+      "id": "wrong-size",
+      "title": "Draft information sheet",
+      "kind": "text",
+      "payload": "draft-copy",
+      "bytes": 10
+    },
+    {
+      "id": "spare",
+      "title": "Spare label",
+      "kind": "text",
+      "payload": "spare-copy",
+      "bytes": 39
+    }
+  ],
+  "payloads": [
+    {
+      "name": "welcome-copy",
+      "encoding": "utf8",
+      "value": "Lakeside exhibition\nOpen 09:00 to 17:00.\n接待时间以展板为准。\n\nPlease follow the color tile."
+    },
+    {
+      "name": "tile-pixels",
+      "encoding": "raster",
+      "value": {
+        "width": 4,
+        "height": 3,
+        "palette": [
+          "#214c43",
+          "#e4c875",
+          "#92ab9a"
+        ],
+        "rows": [
+          [
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          [
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          [
+            [
+              2,
+              4
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "label-copy",
+      "encoding": "utf8",
+      "value": "North pier\nBlue tiles identify the slow lane."
+    },
+    {
+      "name": "draft-copy",
+      "encoding": "utf8",
+      "value": "Draft copy."
+    },
+    {
+      "name": "spare-copy",
+      "encoding": "utf8",
+      "value": "Staff copy. Keep at the receiving desk."
+    },
+    {
+      "name": "unclaimed-copy",
+      "encoding": "utf8",
+      "value": "Unassigned plain text."
+    }
+  ]
+}

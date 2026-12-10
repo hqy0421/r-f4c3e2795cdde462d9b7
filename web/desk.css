@@ -1,0 +1,265 @@
+.table-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+}
+
+table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  text-align: start;
+}
+
+th,
+td {
+  padding: 8px 11px;
+  vertical-align: top;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+th {
+  background: #f0f3ea;
+  color: #435649;
+  font-size: .825rem;
+  font-weight: 650;
+}
+
+td {
+  border-block-start: 1px solid var(--edge);
+}
+
+tbody tr:hover {
+  background: #f8f9f3;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+  gap: 12px 16px;
+  margin: 0;
+}
+
+.facts dt {
+  margin-block-end: 2px;
+  color: var(--muted);
+  font-size: .8rem;
+}
+
+.facts dd {
+  margin: 0;
+  font-size: .95rem;
+  overflow-wrap: anywhere;
+}
+
+td .facts {
+  grid-template-columns: auto;
+  gap: 6px;
+}
+
+.badge {
+  display: inline-block;
+  max-inline-size: 100%;
+  padding: 2px 8px;
+  border-radius: 5px;
+  background: #eeeee7;
+  color: #455548;
+  font-size: .8rem;
+  overflow-wrap: anywhere;
+}
+
+.badge.ok {
+  background: var(--moss-pale);
+  color: var(--moss-dark);
+}
+
+.badge.warn {
+  background: var(--amber-pale);
+  color: var(--amber);
+}
+
+.pager {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.empty {
+  padding: 14px;
+  background: #f6f7f0;
+  border-radius: 8px;
+  color: var(--muted);
+}
+
+.trace {
+  display: grid;
+  max-block-size: 620px;
+  overflow: auto;
+  padding: 0;
+  margin: 0;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  list-style: none;
+}
+
+.trace:empty {
+  display: none;
+}
+
+.trace li {
+  display: grid;
+  grid-template-columns: minmax(54px, auto) minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 9px;
+  padding: 7px;
+  padding-inline-start: calc(7px + 8px * var(--depth));
+}
+
+.trace li + li {
+  border-block-start: 1px solid var(--edge);
+}
+
+.trace li.current {
+  background: var(--moss-pale);
+  box-shadow: inset 3px 0 var(--moss);
+}
+
+.trace li code {
+  color: var(--muted);
+  font-size: .8rem;
+  overflow-wrap: anywhere;
+}
+
+.trace .context {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.text-preview {
+  max-block-size: 405px;
+  padding: 14px;
+  overflow-y: auto;
+  margin: 0;
+  border-radius: 8px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: #eef2e8;
+  tab-size: 4;
+}
+
+.image-frame {
+  display: grid;
+  place-items: center;
+  min-block-size: 160px;
+  padding: 17px;
+  background: #eaece3;
+  border-radius: 8px;
+}
+
+.raster {
+  inline-size: auto;
+  block-size: clamp(100px, 22vw, 220px);
+  max-inline-size: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.swatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.swatch i {
+  inline-size: 14px;
+  block-size: 14px;
+  border: 1px solid #718271;
+  border-radius: 3px;
+}
+
+.incident {
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.incident summary {
+  cursor: pointer;
+  color: var(--moss-dark);
+  overflow-wrap: anywhere;
+}
+
+.incident summary > * {
+  margin-inline-start: 8px;
+}
+
+.incident > :not(summary) {
+  margin-block-start: 10px;
+}
+
+.door-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 10px;
+}
+
+.door {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: 7px;
+  padding: 12px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+}
+
+.door:has(input:checked) {
+  border-color: var(--moss);
+  background: #f3f7ef;
+}
+
+.choice {
+  display: flex;
+  align-items: start;
+  gap: 6px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.choice input {
+  margin: 4px 0 0;
+  accent-color: var(--moss);
+}
+
+.release-line {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  padding-block: 11px;
+  border-block: 1px solid var(--edge);
+}
+
+.release-status {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.receive-list {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding-inline-start: 22px;
+}
+
+@media (max-width: 460px) {
+  .trace li {
+    gap: 5px;
+    padding-inline-start: calc(5px + 4px * var(--depth));
+  }
+
+  th,
+  td {
+    padding: 6px 8px;
+  }
+}
